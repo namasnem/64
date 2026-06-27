@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Week</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F7F4;
+    --panel:#FFFFFF;
+    --ink:#1B1E24;
+    --muted:#6B7280;
+    --faint:#9AA1AB;
+    --line:#E4E7E2;
+    --line-strong:#D2D6CE;
+    --accent:#0D7D6F;
+    --accent-soft:#E2F1ED;
+    --today:#FBF6E9;
+    --today-line:#E9C46A;
+    --display:'Fraunces',Georgia,'Times New Roman',serif;
+    --body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --slot-h:34px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:13px;
+    -webkit-font-smoothing:antialiased;
+    padding:24px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  header.top{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .title-block .eyebrow{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:4px;
+  }
+  .title-block h1{
+    font-family:var(--display);font-weight:600;font-size:30px;
+    line-height:1;margin:0;letter-spacing:-.01em;
+  }
+  .title-block .sub{color:var(--muted);margin-top:6px;font-size:12px}
+
+  .nav{display:flex;align-items:center;gap:8px}
+  .week-label{
+    font-family:var(--display);font-size:17px;font-weight:500;
+    min-width:172px;text-align:center;
+  }
+  button{
+    font-family:var(--body);font-size:12px;font-weight:500;
+    color:var(--ink);background:var(--panel);
+    border:1px solid var(--line-strong);border-radius:8px;
+    padding:7px 11px;cursor:pointer;transition:background .12s,border-color .12s;
+  }
+  button:hover{background:#fff;border-color:var(--faint)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .arrow{padding:7px 10px;font-size:14px;line-height:1}
+  .today-btn{color:var(--accent);border-color:var(--accent)}
+  .today-btn:hover{background:var(--accent-soft)}
+  .util{display:flex;gap:8px}
+
+  .grid-shell{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(27,30,36,.04),0 8px 28px rgba(27,30,36,.05);
+  }
+  .scroll{overflow-x:auto}
+  .grid{
+    display:grid;
+    grid-template-columns:62px repeat(7,minmax(118px,1fr));
+    min-width:760px;
+  }
+  .gh{
+    position:sticky;top:0;background:var(--panel);z-index:3;
+    border-bottom:1px solid var(--line-strong);
+    padding:10px 8px;text-align:center;
+  }
+  .gh.corner{border-right:1px solid var(--line)}
+  .gh .dow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .gh .dnum{font-family:var(--display);font-size:18px;font-weight:500;margin-top:1px}
+  .gh.is-today .dow{color:var(--accent)}
+  .gh.is-today .dnum{
+    color:var(--accent);
+  }
+  .gh.is-today{background:var(--today);box-shadow:inset 0 -2px 0 var(--today-line)}
+
+  .timecell{
+    font-size:10.5px;color:var(--faint);text-align:right;
+    padding:2px 8px 0 0;height:var(--slot-h);
+    border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .cell{
+    height:var(--slot-h);border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);position:relative;
+    padding:3px;cursor:text;
+  }
+  .cell:last-child{border-right:none}
+  .cell.col-today{background:var(--today)}
+  .cell.lunch::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(135deg,transparent,transparent 7px,rgba(0,0,0,.018) 7px,rgba(0,0,0,.018) 8px);
+    pointer-events:none;
+  }
+  .cell.drop-hot{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+
+  .chip{
+    height:100%;border-radius:7px;padding:3px 7px;
+    font-size:11.5px;font-weight:500;line-height:1.15;
+    display:flex;align-items:center;gap:6px;cursor:grab;
+    overflow:hidden;border:1px solid transparent;
+  }
+  .chip:active{cursor:grabbing}
+  .chip .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;cursor:pointer}
+  .chip .txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip .x{
+    flex:0 0 auto;color:inherit;opacity:0;font-size:13px;line-height:1;
+    cursor:pointer;padding:0 1px;
+  }
+  .chip:hover .x{opacity:.55}
+  .chip .x:hover{opacity:1}
+  .chip.done{opacity:.55}
+  .chip.done .txt{text-decoration:line-through}
+
+  .cell input{
+    width:100%;height:100%;border:none;background:#fff;
+    font-family:var(--body);font-size:11.5px;font-weight:500;color:var(--ink);
+    padding:3px 6px;border-radius:7px;
+    box-shadow:inset 0 0 0 2px var(--accent);
+  }
+  .cell input:focus{outline:none}
+
+  footer.legend{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;margin-top:14px;color:var(--muted);font-size:11.5px;
+  }
+  .legend .hint{display:flex;gap:16px;flex-wrap:wrap}
+  .legend kbd{
+    font-family:var(--body);font-size:10.5px;background:#fff;
+    border:1px solid var(--line-strong);border-bottom-width:2px;
+    border-radius:5px;padding:1px 5px;color:var(--ink);
+  }
+  .saved{color:var(--faint)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  @media print{
+    body{padding:0;background:#fff}
+    .nav .arrow,.today-btn,.util,footer.legend,.title-block .eyebrow,.title-block .sub{display:none}
+    .grid-shell{box-shadow:none;border-color:#bbb}
+    header.top{margin-bottom:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <div class="eyebrow">Summer study</div>
+      <h1>Study Week</h1>
+      <div class="sub">Hours fixed 08:30 to 16:30 · click a slot to type · drag a block to move it</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="nav">
+        <button class="arrow" id="prev" aria-label="Previous week">‹</button>
+        <div class="week-label" id="weekLabel">—</div>
+        <button class="arrow" id="next" aria-label="Next week">›</button>
+        <button class="today-btn" id="today">This week</button>
+      </div>
+      <div class="util">
+        <button id="print">Print</button>
+        <button id="clear">Clear week</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid-shell">
+    <div class="scroll">
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <footer class="legend">
+    <div class="hint">
+      <span><kbd>Click</kbd> a slot to type</span>
+      <span><kbd>Enter</kbd> saves · <kbd>Esc</kbd> cancels</span>
+      <span><kbd>Drag</kbd> a block to move it · click the dot to mark done</span>
+    </div>
+    <div class="saved" id="saved">Saved on this device</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var TIMES=[];
+  (function(){
+    var m=8*60+30, end=16*60+30;
+    while(m<end){
+      var h=Math.floor(m/60), mm=m%60;
+      TIMES.push((h<10?"0":"")+h+":"+(mm<10?"0":"")+mm);
+      m+=30;
+    }
+  })();
+  var LUNCH={"12:30":1,"13:00":1};
+
+  var PALETTE=[
+    ["#E7F0FE","#1A4FB0"],["#E4F3E8","#1B6E3A"],["#FCE8E6","#B0241F"],
+    ["#FBF0DC","#92590A"],["#F1E8FB","#6B27A8"],["#DFF1EE","#0B6E62"],
+    ["#FBE7F0","#A12055"],["#ECEEEA","#465049"]
+  ];
+
+  function colourFor(text){
+    var h=0,i;for(i=0;i<text.length;i++){h=(h*31+text.charCodeAt(i))>>>0;}
+    return PALETTE[h%PALETTE.length];
+  }
+
+  function getMonday(d){
+    var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    var wd=(x.getDay()+6)%7; // Mon=0
+    x.setDate(x.getDate()-wd);
+    return x;
+  }
+  function iso(d){
+    return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  }
+  function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+
+  var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function rangeLabel(mon){
+    var sun=addDays(mon,6);
+    var a=mon.getDate()+" "+MONTHS[mon.getMonth()];
+    var b=sun.getDate()+" "+MONTHS[sun.getMonth()]+" "+sun.getFullYear();
+    return a+" – "+b;
+  }
+
+  var monday=getMonday(new Date());
+  var todayKey=iso(new Date());
+
+  function storeKey(mon){return "study-week:"+iso(mon);}
+  function load(mon){
+    try{var raw=localStorage.getItem(storeKey(mon));return raw?JSON.parse(raw):{};}
+    catch(e){return {};}
+  }
+  function save(mon,data){
+    try{localStorage.setItem(storeKey(mon),JSON.stringify(data));flashSaved();}
+    catch(e){document.getElementById("saved").textContent="Storage unavailable here — open the downloaded file in a browser to keep entries";}
+  }
+  var savedTimer;
+  function flashSaved(){
+    var el=document.getElementById("saved");
+    el.textContent="Saved";el.style.color="var(--accent)";
+    clearTimeout(savedTimer);
+    savedTimer=setTimeout(function(){el.textContent="Saved on this device";el.style.color="";},1100);
+  }
+
+  var data={};
+  var grid=document.getElementById("grid");
+
+  function cellKey(day,time){return day+"|"+time;}
+
+  function render(){
+    document.getElementById("weekLabel").textContent=rangeLabel(monday);
+    data=load(monday);
+    grid.innerHTML="";
+
+    var corner=document.createElement("div");
+    corner.className="gh corner";grid.appendChild(corner);
+
+    DAYS.forEach(function(dow,di){
+      var date=addDays(monday,di);
+      var h=document.createElement("div");
+      h.className="gh"+(iso(date)===todayKey?" is-today":"");
+      h.innerHTML='<div class="dow">'+dow+'</div><div class="dnum">'+date.getDate()+'</div>';
+      grid.appendChild(h);
+    });
+
+    TIMES.forEach(function(time){
+      var tc=document.createElement("div");
+      tc.className="timecell";tc.textContent=time;
+      grid.appendChild(tc);
+
+      DAYS.forEach(function(dow,di){
+        var date=addDays(monday,di);
+        var isToday=iso(date)===todayKey;
+        var c=document.createElement("div");
+        c.className="cell"+(isToday?" col-today":"")+(LUNCH[time]?" lunch":"");
+        c.dataset.day=dow;c.dataset.time=time;
+        bindCell(c);
+        var entry=data[cellKey(dow,time)];
+        if(entry){c.appendChild(makeChip(dow,time,entry));}
+        grid.appendChild(c);
+      });
+    });
+  }
+
+  function makeChip(day,time,entry){
+    var col=colourFor(entry.text);
+    var chip=document.createElement("div");
+    chip.className="chip"+(entry.done?" done":"");
+    chip.draggable=true;
+    chip.style.background=col[0];chip.style.color=col[1];
+    chip.style.borderColor=col[1]+"22";
+
+    var dot=document.createElement("span");
+    dot.className="dot";dot.style.background=col[1];
+    dot.title="Mark done";
+    dot.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      data[cellKey(day,time)].done=!data[cellKey(day,time)].done;
+      save(monday,data);render();
+    });
+
+    var txt=document.createElement("span");
+    txt.className="txt";txt.textContent=entry.text;
+
+    var x=document.createElement("span");
+    x.className="x";x.textContent="×";x.title="Delete";
+    x.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      delete data[cellKey(day,time)];save(monday,data);render();
+    });
+
+    chip.appendChild(dot);chip.appendChild(txt);chip.appendChild(x);
+
+    chip.addEventListener("dragstart",function(ev){
+      ev.dataTransfer.setData("text/plain",cellKey(day,time));
+      ev.dataTransfer.effectAllowed="move";
+    });
+    chip.addEventListener("click",function(ev){
+      if(ev.target===dot||ev.target===x)return;
+      edit(chip.parentNode,entry.text);
+    });
+    return chip;
+  }
+
+  function edit(cell,current){
+    if(cell.querySelector("input"))return;
+    var day=cell.dataset.day,time=cell.dataset.time;
+    cell.innerHTML="";
+    var inp=document.createElement("input");
+    inp.type="text";inp.value=current||"";
+    inp.placeholder="e.g. Maths — past paper";
+    cell.appendChild(inp);inp.focus();inp.select();
+
+    function commit(){
+      var v=inp.value.trim();
+      var prev=data[cellKey(day,time)];
+      if(v){data[cellKey(day,time)]={text:v,done:prev?prev.done:false};}
+      else{delete data[cellKey(day,time)];}
+      save(monday,data);render();
+    }
+    function cancel(){render();}
+    inp.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"){ev.preventDefault();commit();}
+      else if(ev.key==="Escape"){ev.preventDefault();cancel();}
+    });
+    inp.addEventListener("blur",commit);
+  }
+
+  function bindCell(c){
+    c.addEventListener("click",function(ev){
+      if(ev.target===c){edit(c,"");}
+    });
+    c.addEventListener("dragover",function(ev){ev.preventDefault();c.classList.add("drop-hot");});
+    c.addEventListener("dragleave",function(){c.classList.remove("drop-hot");});
+    c.addEventListener("drop",function(ev){
+      ev.preventDefault();c.classList.remove("drop-hot");
+      var srcKey=ev.dataTransfer.getData("text/plain");
+      var dstKey=cellKey(c.dataset.day,c.dataset.time);
+      if(!srcKey||srcKey===dstKey)return;
+      var moving=data[srcKey];if(!moving)return;
+      var existing=data[dstKey];
+      data[dstKey]=moving;
+      if(existing){data[srcKey]=existing;}else{delete data[srcKey];}
+      save(monday,data);render();
+    });
+  }
+
+  document.getElementById("prev").addEventListener("click",function(){monday=addDays(monday,-7);render();});
+  document.getElementById("next").addEventListener("click",function(){monday=addDays(monday,7);render();});
+  document.getElementById("today").addEventListener("click",function(){monday=getMonday(new Date());render();});
+  document.getElementById("print").addEventListener("click",function(){window.print();});
+  document.getElementById("clear").addEventListener("click",function(){
+    if(!Object.keys(data).length)return;
+    if(confirm("Clear every block in this week? Past and future weeks stay untouched.")){
+      data={};save(monday,data);render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
